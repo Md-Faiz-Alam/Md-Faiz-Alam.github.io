@@ -150,7 +150,8 @@ header.scrolled{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop
 .status{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);font-size:.86rem;color:var(--muted);font-weight:600;backdrop-filter:blur(8px)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--a2);box-shadow:0 0 0 0 var(--a2);animation:ping 2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a2) 70%,transparent)}80%,100%{box-shadow:0 0 0 10px transparent}}
-.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;margin:22px 0 14px}
+.hero h1{font-size:clamp(2.2rem,7.6vw,4.6rem);font-weight:800;margin:22px 0 14px}
+.hero h1 .nm{white-space:nowrap}   /* keeps "Md Faiz Alam" together on one line */
 .role{font-family:Unbounded,"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:600;color:var(--muted);min-height:1.5em;display:flex;gap:.4em;flex-wrap:wrap}
 .role .typed{color:var(--text);border-right:3px solid var(--a2);padding-right:4px;animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{border-color:transparent}}
@@ -350,6 +351,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .hero .wrap{grid-template-columns:1fr;gap:44px}
   .about{grid-template-columns:1fr}
   .proof{grid-template-columns:1fr}
+  .proof .stats{order:-1}   /* on tablets and phones the four numbers come first, then the results card */
   .grid{grid-template-columns:1fr 1fr}
   .card,.card.wide{grid-column:span 1}
 }
@@ -430,7 +432,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="wrap">
     <div>
       <span class="status"><span class="dot"></span>Open to roles · Graduating Jan 2027 · Open to relocation</span>
-      <h1>Hi, I'm <span class="grad">Md Faiz Alam</span></h1>
+      <h1>Hi, I'm <span class="grad nm">Md Faiz Alam</span></h1>
       <div class="role" aria-live="polite"><span class="typed" id="typed">AI/ML Engineer</span></div>
       <p class="lede">I build AI systems end to end, from data and models to tested, deployed apps. Every project is live, and every claim comes with a number you can check.</p>
       <div class="cta">
@@ -1020,7 +1022,7 @@ addEventListener("DOMContentLoaded",()=>{
       col[i*3]=tmp.r; col[i*3+1]=tmp.g; col[i*3+2]=tmp.b; }
     geo.attributes.color.needsUpdate=true;
     mat.blending=dark?THREE.AdditiveBlending:THREE.NormalBlending; mat.needsUpdate=true;
-    wireMat.color=c2; baseOp=(dark?.95:.8)*(small?.6:1);
+    wireMat.color=c2; baseOp=dark?.95:.8;
   }
   paintColors();
   new MutationObserver(()=>{ paintColors(); if(reduce) frame(); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -1030,19 +1032,39 @@ addEventListener("DOMContentLoaded",()=>{
   function size(){ renderer.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }
   size(); addEventListener("resize",()=>{ size(); if(reduce) frame(); });
   const ov=$("#ov");
+  /* Where the sphere sits in the hero, so it never covers the text:
+     wide screens: in the free space right of the text column, shrunk to fit (it may bleed off the right edge);
+     phones / narrow windows: a faint background glow near the top-right, without the wire cage. */
+  const heroText=$(".hero .wrap > div"); let LAY=null;
+  function computeLayout(){
+    const upp=2*cam.position.z*Math.tan(Math.PI/8)/innerHeight;   /* world units per CSS pixel at the sphere's depth */
+    const fullR=R/upp, right=heroText.getBoundingClientRect().right, avail=innerWidth-right-24;
+    const toX=px=>(px-innerWidth/2)*upp, toY=py=>-(py-innerHeight/2)*upp;
+    if(innerWidth<820||avail<260){
+      const s=Math.min(.62,innerWidth*.5/fullR);
+      LAY={x:toX(innerWidth*.88),y:toY(innerHeight*.13),s,o:.34,wire:false};
+    }else{
+      const r=Math.min(fullR,Math.max(avail*.62,fullR*.55)), s=r/fullR;
+      LAY={x:toX(right+24+r*.95),y:0,s,o:1,wire:true};
+    }
+  }
+  const layout=()=>LAY||(computeLayout(),LAY);
+  addEventListener("resize",()=>{LAY=null;}); document.fonts&&document.fonts.ready.then(()=>{LAY=null;});
   function frame(){
     if(!ov.classList.contains("open")){   /* nothing to draw behind the full-screen overlay */
       t+=.004;
       const p=Math.min(scrollY/(innerHeight*1.1),1); prog+=(p-prog)*(reduce?1:.08);
       tx+=(mx-tx)*.05; ty+=(my-ty)*.05;
-      const wide=innerWidth>980;
-      group.position.x=(wide?2.0:0)*(1-prog); group.position.y=wide?0:1.3*(1-prog);
+      const L=layout();
+      group.position.x=L.x*(1-prog); group.position.y=L.y*(1-prog);
+      group.scale.setScalar(L.s+(1-L.s)*prog);
       group.rotation.y=t*1.1+tx*1.2; group.rotation.x=ty*.9+.2;
       const spread=prog*2.6;
       for(let i=0;i<N;i++){ const k=1+spread*rnd[i]+Math.sin(t*3+rnd[i]*12)*.03;
         pos[i*3]=base[i*3]*k; pos[i*3+1]=base[i*3+1]*k; pos[i*3+2]=base[i*3+2]*k; }
       geo.attributes.position.needsUpdate=true;
-      mat.opacity=baseOp-prog*.45; wireMat.opacity=(dark?.25:.3)*(1-prog); wire.rotation.y=-t*.8;
+      mat.opacity=(baseOp*L.o)-prog*.45*L.o;
+      wireMat.opacity=L.wire?(dark?.13:.15)*Math.max(0,1-prog*1.3):0; wire.rotation.y=-t*.8;
       renderer.render(scene,cam);
     }
     if(!reduce) requestAnimationFrame(frame);
