@@ -16,8 +16,25 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Md Faiz Alam, AI/ML Engineer. LLM, RAG, computer vision and data science projects, each live with measured results.">
 <meta name="twitter:card" content="summary_large_image">
+<!-- profile data for search engines (Google reads this; it is not shown on the page) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Md Faiz Alam",
+  "url": "https://md-faiz-alam.github.io/",
+  "image": "https://md-faiz-alam.github.io/og-image.png",
+  "jobTitle": "AI/ML Engineer",
+  "description": "AI/ML Engineer. I build and deploy LLM, RAG, computer vision and data science systems, each live with measured results.",
+  "email": "mailto:mdfaiz3388@gmail.com",
+  "address": { "@type": "PostalAddress", "addressLocality": "Patna", "addressCountry": "IN" },
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Shoolini University of Biotechnology and Management Sciences" },
+  "knowsAbout": ["LLMs", "RAG", "Computer Vision", "Machine Learning", "Data Science", "MLOps"],
+  "sameAs": ["https://github.com/Md-Faiz-Alam", "https://www.linkedin.com/in/alammdfaiz/"]
+}
+</script>
 <meta name="theme-color" content="#05060f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236d8bff'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='26' fill='white'%3EFA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238a6cff'/%3E%3Cstop offset='1' stop-color='%23ff5fa2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='26' fill='white'%3EFA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -98,7 +115,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stat,.pr,.card,.sk,.tl-item,.cert,.contact-box{backdrop-filter:blur(var(--blur)) saturate(1.4);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.4);box-shadow:inset 0 1px 0 var(--glass-hi)}
 @media (max-width:700px){:root{--blur:12px}.sky{filter:blur(60px)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
 /* scroll progress */
 #progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,var(--a1),var(--a2))}
 
@@ -1050,9 +1066,14 @@ addEventListener("DOMContentLoaded",()=>{
   }
   const layout=()=>LAY||(computeLayout(),LAY);
   addEventListener("resize",()=>{LAY=null;}); document.fonts&&document.fonts.ready.then(()=>{LAY=null;});
+  let tick=0;
   function frame(){
+    /* once the sphere has fully scattered into the background starfield, draw every 3rd frame
+       (same motion speed, about a third of the work) to save battery while people read */
+    const settled=prog>.985 && scrollY>innerHeight*1.1;
+    if(settled && (tick++%3) && !reduce){ requestAnimationFrame(frame); return; }
     if(!ov.classList.contains("open")){   /* nothing to draw behind the full-screen overlay */
-      t+=.004;
+      t+=settled?.012:.004;
       const p=Math.min(scrollY/(innerHeight*1.1),1); prog+=(p-prog)*(reduce?1:.08);
       tx+=(mx-tx)*.05; ty+=(my-ty)*.05;
       const L=layout();
