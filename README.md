@@ -80,4 +80,6 @@ Change **all** places together, or the site will contradict itself:
 
 ### Effects (no need to touch)
 
+**3D aurora look:** moving aurora light at the back, a 3D particle sphere ([three.js](https://threejs.org), loaded from cdnjs) in the middle that follows the mouse and scatters as you scroll, and frosted-glass panels in front. To change its colours, search `Theme tokens`: `--sky1/2/3` colour the aurora and `--p1/2/3` colour the particles, separately for dark and light. If three.js can't load, the page still works and just shows the aurora.
+
 Smooth scrolling ([Lenis](https://github.com/darkroomengineering/lenis), loaded from unpkg), word-by-word heading reveal, magnetic buttons and custom cursor (desktop with a mouse only), and a full-screen project overlay (Esc closes it, ← → switch projects). All effects turn off automatically for visitors with "reduce motion" turned on, and the content stays readable if scripts fail to load.
