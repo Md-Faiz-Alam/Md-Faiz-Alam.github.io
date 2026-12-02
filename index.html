@@ -158,6 +158,9 @@ header.scrolled{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop
 .dd-menu b{font-size:.93rem}
 .dd-menu span{font-size:.8rem;color:var(--muted)}
 .dd-up .dd-menu{top:auto;bottom:calc(100% + 10px);left:0;right:auto}
+.btn svg.chev{width:14px;height:14px;margin-left:-3px;transition:transform .25s var(--ease)}
+.dd.open .chev{transform:rotate(180deg)}
+.nav-resume{display:none}
 
 /* ===================== Hero ===================== */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
@@ -330,6 +333,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .ov-body{padding-top:56px;padding-bottom:80px}
 .ov-body h2{font-size:clamp(2.4rem,7vw,5rem);font-weight:800;letter-spacing:-.035em;margin-bottom:18px}
 .ov-desc{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--muted);max-width:44em;margin-bottom:44px}
+.ov-shot{margin:0 0 44px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.ov-shot img{display:block;width:100%;height:auto;max-height:min(62vh,640px);object-fit:cover;object-position:top}
+.ov-shot figcaption{padding:12px 18px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
 .ov-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start}
 .ov-kpis{display:grid;gap:14px;margin-bottom:26px}
 .ov-kpi{padding:22px 24px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line)}
@@ -378,6 +384,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .nav-links a{display:block;padding:12px 16px}
   .menu-btn{display:grid}
   .nav-right .dd{display:none}
+  .nav-resume{display:block;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+  .nav-resume a{display:flex;align-items:center;gap:10px;color:var(--text)}
+  .nav-resume svg{width:16px;height:16px;flex:none}
 }
 @media (max-width:640px){
   body{font-size:16px}
@@ -424,6 +433,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <li><a href="#skills">Skills</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#contact">Contact</a></li>
+      <li class="nav-resume" id="navResume"></li>
     </ul>
     <div class="nav-right">
       <button class="icon-btn" id="themeBtn" aria-label="Switch colour theme">
@@ -473,13 +483,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="console" aria-label="Project results, cycling automatically">
     <div class="c-bar"><i style="background:#ff6b6b"></i><i style="background:#ffd166"></i><i style="background:#3dd6c6"></i><span class="t">evaluate.py, measured results</span></div>
     <div class="c-body" id="cBody"></div>
-    <div class="c-foot"><span id="cCount">1 / 6</span><div class="pips" id="pips"></div></div>
+    <div class="c-foot"><span id="cCount">1 / 7</span><div class="pips" id="pips"></div></div>
   </div>
   <div class="stats rv">
     <div class="stat"><b><span class="count" data-to="7">7</span></b><span>Projects live on the cloud</span></div>
     <div class="stat"><b><span class="count" data-to="9.2" data-dec="1">9.2</span></b><span>CGPA, BCA in AI/ML</span></div>
     <div class="stat"><b><span class="count" data-to="497">497</span></b><span>GitHub contributions this year</span></div>
-    <div class="stat"><b><span class="count" data-to="0">0</span><span style="font-size:1.4rem">/28</span></b><span>Made-up answers from DocQ&amp;A</span></div>
+    <div class="stat"><b><span class="count" data-to="0">0</span><span style="font-size:1.4rem">&nbsp;/ 28</span></b><span>Made-up answers from DocQ&amp;A</span></div>
   </div>
 </div>
 
@@ -614,6 +624,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="wrap ov-body">
       <h2 id="oTitle" class="ov-in"></h2>
       <p class="ov-desc ov-in" id="oDesc" style="--d:1"></p>
+      <figure class="ov-shot ov-in" id="oShot" style="--d:2"><img id="oImg" alt="" decoding="async"><figcaption id="oCap" aria-hidden="true"></figcaption></figure>
       <div class="ov-grid">
         <div class="ov-in" style="--d:2">
           <div class="ov-kpis" id="oKpis"></div>
@@ -638,7 +649,7 @@ const RESUMES = [
 const CATS = { genai: ["Generative AI", "var(--a1)"], cv: ["Computer Vision", "var(--a3)"], data: ["Data & ML", "var(--a2)"] };
 
 const PROJECTS = [
-  { id:"verisight", name:"VeriSight", cat:"genai", wide:true,
+  { id:"verisight", img:"assets/projects/verisight.webp", alt:"VeriSight dashboard: KPI tiles, a revenue trend chart and auto-generated findings calculated from the uploaded data", name:"VeriSight", cat:"genai", wide:true,
     desc:"Ask questions about CSV, Excel and JSON files in plain English. Gemini writes the SQL, DuckDB runs it, and every number is traced back to the data.",
     stack:["Gemini","DuckDB","FastAPI","React","Docker","Azure"],
     kpis:[["12 → 0","made-up numbers vs. plain Gemini"],["20 / 20","unanswerable questions refused"]],
@@ -647,8 +658,8 @@ const PROJECTS = [
       "Gemini writes SQL, DuckDB runs it, and <b>every reported number is traced</b> to a cell of the executed result.",
       "Safety layers: a read-only SQL guard, an SQL audit against the data, a blind second query and trust labels. Simple questions skip the LLM entirely.",
       "On 60 benchmark questions, cut made-up or wrong numbers from <b>12 (plain Gemini) to 0</b> and refused <b>20 of 20</b> unanswerable questions (plain Gemini: 8 of 20).",
-      "100% test coverage enforced in CI, CodeQL scanning, deployed to Azure Container Apps with GitHub Actions."]},
-  { id:"docqna", name:"DocQ&A", cat:"genai", wide:true,
+      "100% backend test coverage enforced in CI, CodeQL scanning, deployed to Azure Container Apps with GitHub Actions."]},
+  { id:"docqna", img:"assets/projects/docqna.webp", alt:"DocQ&A demo: an answer with numbered citations to the source file, and an off-topic question being checked against the documents", name:"DocQ&A", cat:"genai", wide:true,
     desc:"Document Q&A with hybrid search, reranking, verified citations and prompt-injection filtering. It says \"I don't know\" instead of guessing.",
     stack:["RAG","ChromaDB","BM25","Gemini","Ollama","Next.js","Azure"],
     kpis:[["98.3%","correct on answerable questions"],["0 / 28","made-up answers"],["0 / 20","injection attacks got through"]],
@@ -658,7 +669,7 @@ const PROJECTS = [
       "A relevance gate, citation verification and prompt-injection filtering: <b>0 of 28</b> made-up answers and <b>0 of 20</b> injection attacks reached the user.",
       "<b>98.3%</b> correct answers at a <b>1.9 s</b> median response time with Gemini; also runs on a local Ollama model.",
       "API on Azure Container Apps (Bicep, staging with smoke tests before production) and website on Vercel."]},
-  { id:"xray", name:"Chest X-ray Triage", cat:"cv",
+  { id:"xray", img:"assets/projects/xray.webp", alt:"Chest X-ray study viewer with a Grad-CAM heatmap, calibrated class confidences and a clinician review panel", name:"Chest X-ray Triage", cat:"cv",
     desc:"Classifies chest X-rays as COVID-19, Normal or Pneumonia, with Grad-CAM heatmaps, after a full audit for data leakage.",
     stack:["PyTorch","ONNX","FastAPI","React","Azure"],
     kpis:[["0.977","balanced accuracy"],["0.997","macro AUC"]],
@@ -669,7 +680,7 @@ const PROJECTS = [
       "Temperature scaling cut calibration error from <b>0.091 to 0.018</b>; Grad-CAM written from scratch; ONNX inference at 14 ms per image vs. 35 ms in PyTorch.",
       "Quality-gated model promotion, PSI drift monitoring and CI/CD with automatic rollback.",
       "For research and education only. Not a medical device."]},
-  { id:"ridesafe", name:"RideSafe AI", cat:"cv",
+  { id:"ridesafe", img:"assets/projects/ridesafe.webp", alt:"RideSafe AI video frame: tracked riders without helmets boxed and numbered, with faces blurred", name:"RideSafe AI", cat:"cv",
     desc:"Finds motorcycle riders without helmets in traffic video, tracks each rider and sends violations for human review.",
     stack:["YOLO","ByteTrack","OpenCV","ONNX","FastAPI","React","Azure"],
     kpis:[["0.937","mAP50 on test set"],["17 / 18","logged violations correct"]],
@@ -679,17 +690,17 @@ const PROJECTS = [
       "Chose the best of <b>9 training experiments</b>: <b>0.937 mAP50</b>; raised mAP50 on a hard headwear set from 0.32 to 0.81 with extra training data.",
       "17 of 18 logged violations were correct on hand-labelled videos; runs at 6–12 frames per second on CPU.",
       "88 unit tests and 8 end-to-end tests; deployed on Azure."]},
-  { id:"ecom", name:"E-commerce Insights", cat:"data",
+  { id:"ecom", img:"assets/projects/ecom.webp", alt:"Power BI executive overview: revenue, orders, late percentage, revenue by category and state, and late deliveries by month", name:"E-commerce Insights", cat:"data",
     desc:"Analysis of about 100K real marketplace orders with a SQL star schema, a Power BI dashboard and a delivery-time model.",
     stack:["SQL","DuckDB","Power BI","LightGBM","Streamlit"],
-    kpis:[["2.3 vs 4.3","stars: late vs on-time orders"],["3.6% → 1.7%","late deliveries"]],
+    kpis:[["2.3 vs 4.3","stars: late vs on-time orders"],["3.6% → 1.7%","late orders with per-route promises"]],
     live:"https://ecommerce-sales-customer-insights-ha9hk9da8dbakzagrp9td9.streamlit.app/", repo:"ecommerce-sales-customer-insights",
     details:[
       "SQL star schema in DuckDB with 8 analysis views (cohorts, RFM, Pareto) and 8 data tests, plus a 5-page Power BI dashboard with <b>36 DAX measures</b>.",
       "Late orders average <b>2.3 vs. 4.3 stars</b> and get <b>6.7x</b> more 1–2 star reviews; only <b>3.1%</b> of customers ever reorder.",
-      "Delivery-time model cut late deliveries from <b>3.6% to 1.7%</b> on unseen months while promising delivery 1.1 days sooner.",
+      "Per-route delivery promises from the delivery-time model cut late orders from <b>3.6% to 1.7%</b> on unseen months while promising delivery 1.1 days sooner.",
       "Found 164 high-volume, low-rated sellers driving 34% of revenue."]},
-  { id:"credit", name:"Credit Risk Scoring", cat:"data", wide:true,
+  { id:"credit", img:"assets/projects/credit.webp", alt:"Credit risk app: applicant form, a 300 to 850 score gauge, the decision and its reason codes", name:"Credit Risk Scoring", cat:"data", wide:true,
     desc:"Default-risk model that turns each applicant's risk into a 300–850 score with reason codes, plus fairness and drift checks.",
     stack:["LightGBM","Optuna","SHAP","MLflow","FastAPI","Docker"],
     kpis:[["0.79 → 0.865","ROC-AUC vs. baseline"],["89.6%","approved at 3.2% bad rate"]],
@@ -699,7 +710,7 @@ const PROJECTS = [
       "Raised ROC-AUC from <b>0.79</b> (Random Forest + SMOTE baseline) to <b>0.865</b> with monotonic LightGBM (Gini 0.730, KS 0.589), beating a WoE logistic scorecard (0.856).",
       "Cost-optimal cut-off approves <b>89.6%</b> of applicants at a <b>3.2%</b> bad rate, vs. 6.7% if everyone is approved.",
       "Fairness analysis, drift monitoring, pandera data contracts and 135 automated tests at 96% coverage."]},
-  { id:"heart", name:"Heart Disease Predictor", cat:"data", wide:true,
+  { id:"heart", img:"assets/projects/heart.webp", alt:"Heart disease app: risk gauge, screening result and a SHAP waterfall explaining the estimate", name:"Heart Disease Predictor", cat:"data", wide:true,
     desc:"Screening model tuned for 90% recall, with SHAP explanations and a check of how it performs for women vs. men.",
     stack:["scikit-learn","Optuna","SHAP","FastAPI","Streamlit"],
     kpis:[["0.898","cross-validated ROC-AUC"],["90%","recall target"]],
@@ -710,6 +721,9 @@ const PROJECTS = [
       "Reported a recall gap between women (0.78) and men (0.94), with bootstrap confidence intervals."]}
 ];
 
+/* pixel sizes of assets/projects/*.webp, so the details screen doesn't jump while an image loads */
+const IMG_SIZE = { verisight:[1200,750], docqna:[960,750], xray:[1200,750], ridesafe:[800,450], ecom:[1200,694], credit:[1100,1010], heart:[800,480] };
+
 /* evaluation console: baseline → result (all from the projects above) */
 const EVALS = [
   { p:"VeriSight", s:"Verified text-to-SQL with Gemini + DuckDB", m:[["Made-up numbers (60 questions)","12","0",100],["Unanswerable questions refused","8/20","20/20",100]] },
@@ -717,13 +731,14 @@ const EVALS = [
   { p:"Chest X-ray Triage", s:"ResNet-18, leakage-audited", m:[["Balanced accuracy","","0.977",98],["Calibration error","0.091","0.018",80],["Inference time (CPU)","35 ms","14 ms",60]] },
   { p:"RideSafe AI", s:"YOLO + ByteTrack helmet detection", m:[["mAP50 on hard headwear set","0.32","0.81",81],["mAP50 on test set","","0.937",94]] },
   { p:"Credit Risk Scoring", s:"Monotonic LightGBM vs. baseline", m:[["ROC-AUC","0.79","0.865",87],["Bad rate at chosen cut-off","6.7%","3.2%",70]] },
-  { p:"E-commerce Insights", s:"Delivery-time model on unseen months", m:[["Late deliveries","3.6%","1.7%",53],["Average stars: late vs. on-time","","2.3 vs 4.3",58]] }
+  { p:"E-commerce Insights", s:"Per-route delivery promises on unseen months", m:[["Late orders","3.6%","1.7%",53],["Average stars: late vs. on-time","","2.3 vs 4.3",58]] },
+  { p:"Heart Disease Predictor", s:"Logistic regression tuned for recall", m:[["Cross-validated ROC-AUC","","0.898",90],["Recall target","","90%",90],["Recall: women vs. men","","0.78 vs 0.94",78]] }
 ];
 
 const SKILLS = [
   { t:"Generative AI", c:"var(--a1)", s:["LLMs","RAG","Hybrid search (BM25 + embeddings)","Cross-encoder reranking","ChromaDB","Sentence-Transformers","Google Gemini","Ollama","Text-to-SQL","LLM evaluation","Prompt engineering"] },
   { t:"Machine learning & deep learning", c:"var(--a3)", s:["PyTorch","scikit-learn","LightGBM","XGBoost","Optuna","SHAP","CNNs & transfer learning","YOLO","OpenCV","Grad-CAM","ONNX Runtime"] },
-  { t:"Data & analytics", c:"var(--a2)", s:["Python","SQL","DuckDB","PostgreSQL","MySQL","pandas","NumPy","Power BI (DAX)","Statistics & hypothesis testing","EDA"] },
+  { t:"Data & analytics", c:"var(--a2)", s:["Python","SQL","DuckDB","pandas","NumPy","Power BI (DAX)","Statistics & hypothesis testing","EDA"] },
   { t:"Deployment & MLOps", c:"#f2a65a", s:["FastAPI","Docker","GitHub Actions (CI/CD)","Microsoft Azure","Bicep","MLflow","pytest","React","Next.js","Streamlit","Git & Linux"] }
 ];
 
@@ -768,9 +783,13 @@ const secObs=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){
 ["about","projects","skills","experience","contact"].forEach(id=>secObs.observe(document.getElementById(id)));
 
 /* resume dropdowns */
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const dlIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>';
+/* phones: the nav Resume button is hidden, so both resumes also sit at the bottom of the menu */
+$("#navResume").innerHTML = RESUMES.map(r=>`<a href="${r.file}" download>${dlIcon}${r.title}</a>`).join("");
 document.querySelectorAll(".dd").forEach(dd=>{
   dd.querySelector(".dd-menu").innerHTML = RESUMES.map(r=>`<a role="menuitem" href="${r.file}" download><b>${r.title}</b><span>${r.sub} · PDF</span></a>`).join("");
-  const b=dd.querySelector("button");
+  const b=dd.querySelector("button"); b.insertAdjacentHTML("beforeend",chev);
   b.onclick=e=>{ e.stopPropagation(); const o=dd.classList.toggle("open"); b.setAttribute("aria-expanded",o);
     document.querySelectorAll(".dd").forEach(x=>{ if(x!==dd){x.classList.remove("open");x.querySelector("button").setAttribute("aria-expanded",false)} }); };
 });
@@ -863,6 +882,9 @@ $("#socials").innerHTML = SOCIALS.map(s=>`<a class="icon-btn" href="${s.u}" ${s.
   function fill(id){ const p=PROJECTS.find(x=>x.id===id), [cn,cc]=CATS[p.cat], ids=visibleIds(); cur=id;
     const oc=$("#oCat"); oc.textContent=cn; oc.style.setProperty("--c",cc);
     $("#oTitle").textContent=p.name; $("#oDesc").textContent=p.desc;
+    /* screenshot from the project's README (loaded only when its details open) */
+    const [iw,ih]=IMG_SIZE[p.id]||[16,10], img=$("#oImg");
+    img.width=iw; img.height=ih; img.src=p.img; img.alt=p.alt; $("#oCap").textContent=p.alt;
     $("#oKpis").innerHTML=p.kpis.map(k=>`<div class="ov-kpi"><b class="grad">${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
     $("#oTags").innerHTML=p.stack.map(s=>`<span class="tag">${esc(s)}</span>`).join("");
     $("#oList").innerHTML=p.details.map(d=>`<li>${d}</li>`).join("");
@@ -1072,6 +1094,8 @@ addEventListener("DOMContentLoaded",()=>{
        (same motion speed, about a third of the work) to save battery while people read */
     const settled=prog>.985 && scrollY>innerHeight*1.1;
     if(settled && (tick++%3) && !reduce){ requestAnimationFrame(frame); return; }
+    /* a zero-size window (hidden tab, some resizes) would turn the maths into NaN for good: skip that frame */
+    if(!innerWidth||!innerHeight){ if(!reduce) requestAnimationFrame(frame); return; }
     if(!ov.classList.contains("open")){   /* nothing to draw behind the full-screen overlay */
       t+=settled?.012:.004;
       const p=Math.min(scrollY/(innerHeight*1.1),1); prog+=(p-prog)*(reduce?1:.08);
